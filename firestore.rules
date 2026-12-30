@@ -1,0 +1,243 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Primitive Security Helpers ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalNumber(val, minVal, maxVal) {
+      return val == null || (val is number && val >= minVal && val <= maxVal);
+    }
+
+    function isValidCategory(val) {
+      return val in [
+        'Alat Masak',
+        'Alat Potong & Aduk',
+        'Elektronik',
+        'Penyajian & Termos',
+        'Energi & Gas'
+      ];
+    }
+
+    function isValidCheckStatus(val) {
+      return val in ['unchecked', 'ok', 'short', 'damaged'];
+    }
+
+    function isSheetOwner(sheetId) {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/sheets/$(sheetId))
+        && get(/databases/$(database)/documents/sheets/$(sheetId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidSheet(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'subtitle', 'monthYear', 'eventName',
+          'instructions', 'dateCol1Label', 'dateCol2Label',
+          'officer8Label', 'officer8Name', 'officer8Date', 'officer8SigDataUrl', 'officer8SigText',
+          'officer10Label', 'officer10Name', 'officer10Date', 'officer10SigDataUrl', 'officer10SigText',
+          'itemCount', 'completedCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'subtitle', 'monthYear', 'eventName',
+          'instructions', 'dateCol1Label', 'dateCol2Label',
+          'officer8Label', 'officer8Name', 'officer8Date', 'officer8SigDataUrl', 'officer8SigText',
+          'officer10Label', 'officer10Name', 'officer10Date', 'officer10SigDataUrl', 'officer10SigText',
+          'itemCount', 'completedCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidString(data.title, 1, 160)
+        && isValidString(data.subtitle, 0, 220)
+        && isValidString(data.monthYear, 0, 80)
+        && isValidString(data.eventName, 0, 160)
+        && isValidString(data.instructions, 0, 800)
+        && isValidString(data.dateCol1Label, 1, 60)
+        && isValidString(data.dateCol2Label, 1, 60)
+        && isValidString(data.officer8Label, 0, 100)
+        && isValidString(data.officer8Name, 0, 120)
+        && isValidString(data.officer8Date, 0, 40)
+        && isValidString(data.officer8SigDataUrl, 0, 80000)
+        && isValidString(data.officer8SigText, 0, 120)
+        && isValidString(data.officer10Label, 0, 100)
+        && isValidString(data.officer10Name, 0, 120)
+        && isValidString(data.officer10Date, 0, 40)
+        && isValidString(data.officer10SigDataUrl, 0, 80000)
+        && isValidString(data.officer10SigText, 0, 120)
+        && data.itemCount is number && data.itemCount >= 0 && data.itemCount <= 500
+        && data.completedCount is number && data.completedCount >= 0 && data.completedCount <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidItem(data, sheetId) {
+      return data.keys().hasAll([
+          'ownerId', 'sheetId', 'sortOrder', 'name', 'qty', 'unit',
+          'category', 'check8', 'actualQty8', 'check10', 'actualQty10',
+          'note', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'sheetId', 'sortOrder', 'name', 'qty', 'unit',
+          'category', 'check8', 'actualQty8', 'check10', 'actualQty10',
+          'note', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.sheetId)
+        && data.sheetId == sheetId
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && isValidString(data.name, 0, 160)
+        && data.qty is number && data.qty >= 0 && data.qty <= 100000
+        && isValidString(data.unit, 0, 40)
+        && isValidCategory(data.category)
+        && isValidCheckStatus(data.check8)
+        && isValidOptionalNumber(data.actualQty8, 0, 100000)
+        && isValidCheckStatus(data.check10)
+        && isValidOptionalNumber(data.actualQty10, 0, 100000)
+        && isValidString(data.note, 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Collection: /sheets/{sheetId} ----
+    match /sheets/{sheetId} {
+      allow get: if isVerifiedUser()
+        && isValidId(sheetId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(sheetId)
+        && isValidSheet(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(sheetId)
+        && isValidSheet(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: edit sheet metadata or labels
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'monthYear', 'eventName',
+            'instructions', 'dateCol1Label', 'dateCol2Label', 'updatedAt'
+          ])
+          // Action: edit officer 8 signoff
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'officer8Label', 'officer8Name', 'officer8Date',
+            'officer8SigDataUrl', 'officer8SigText', 'updatedAt'
+          ])
+          // Action: edit officer 10 signoff
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'officer10Label', 'officer10Name', 'officer10Date',
+            'officer10SigDataUrl', 'officer10SigText', 'updatedAt'
+          ])
+          // Action: sync aggregate counts
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'itemCount', 'completedCount', 'updatedAt'
+          ])
+          // Action: full owner metadata update
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'monthYear', 'eventName',
+            'instructions', 'dateCol1Label', 'dateCol2Label',
+            'officer8Label', 'officer8Name', 'officer8Date', 'officer8SigDataUrl', 'officer8SigText',
+            'officer10Label', 'officer10Name', 'officer10Date', 'officer10SigDataUrl', 'officer10SigText',
+            'itemCount', 'completedCount', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(sheetId)
+        && existing().ownerId == request.auth.uid;
+
+      // ---- Subcollection: /sheets/{sheetId}/items/{itemId} ----
+      match /items/{itemId} {
+        allow get: if isVerifiedUser()
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && existing().ownerId == request.auth.uid
+          && isSheetOwner(sheetId);
+
+        allow list: if isVerifiedUser()
+          && existing().ownerId == request.auth.uid
+          && isSheetOwner(sheetId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && isValidItem(incoming(), sheetId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isSheetOwner(sheetId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && isValidItem(incoming(), sheetId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().sheetId == existing().sheetId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isSheetOwner(sheetId)
+          && (
+            // Action: update check status & actual qty
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'check8', 'actualQty8', 'check10', 'actualQty10', 'note', 'updatedAt'
+            ])
+            // Action: reorder item
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'sortOrder', 'updatedAt'
+            ])
+            // Action: edit item details
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'qty', 'unit', 'category', 'sortOrder',
+              'check8', 'actualQty8', 'check10', 'actualQty10', 'note', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && existing().ownerId == request.auth.uid
+          && isSheetOwner(sheetId);
+      }
+    }
+  }
+}

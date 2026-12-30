@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "ChecklistSheet": {
+      "title": "ChecklistSheet",
+      "description": "Metadata lembar pengecekan barang Divisi Konsumsi, termasuk judul, periode, nama acara, petunjuk, tanda tangan petugas, dan ringkasan progres.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID Firebase pemilik lembar pengecekan.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Judul dokumen lembar pengecekan.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Subjudul dokumen.",
+          "maxLength": 220
+        },
+        "monthYear": {
+          "type": "string",
+          "description": "Bulan dan tahun pengecekan.",
+          "maxLength": 80
+        },
+        "eventName": {
+          "type": "string",
+          "description": "Nama acara atau kegiatan.",
+          "maxLength": 160
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Teks petunjuk pengisian lembar pengecekan.",
+          "maxLength": 800
+        },
+        "dateCol1Label": {
+          "type": "string",
+          "description": "Label kolom pengecekan pertama (mis. Tanggal 8).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dateCol2Label": {
+          "type": "string",
+          "description": "Label kolom pengecekan kedua (mis. Tanggal 10).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "officer8Label": {
+          "type": "string",
+          "description": "Label blok tanda tangan petugas pertama.",
+          "maxLength": 100
+        },
+        "officer8Name": {
+          "type": "string",
+          "description": "Nama petugas cek pertama.",
+          "maxLength": 120
+        },
+        "officer8Date": {
+          "type": "string",
+          "description": "Tanggal tanda tangan petugas pertama (YYYY-MM-DD).",
+          "maxLength": 40
+        },
+        "officer8SigDataUrl": {
+          "type": "string",
+          "description": "Data URL gambar tanda tangan petugas pertama (kosong jika tidak ada).",
+          "maxLength": 80000
+        },
+        "officer8SigText": {
+          "type": "string",
+          "description": "Teks tanda tangan kaligrafi petugas pertama.",
+          "maxLength": 120
+        },
+        "officer10Label": {
+          "type": "string",
+          "description": "Label blok tanda tangan petugas kedua.",
+          "maxLength": 100
+        },
+        "officer10Name": {
+          "type": "string",
+          "description": "Nama petugas cek kedua.",
+          "maxLength": 120
+        },
+        "officer10Date": {
+          "type": "string",
+          "description": "Tanggal tanda tangan petugas kedua (YYYY-MM-DD).",
+          "maxLength": 40
+        },
+        "officer10SigDataUrl": {
+          "type": "string",
+          "description": "Data URL gambar tanda tangan petugas kedua (kosong jika tidak ada).",
+          "maxLength": 80000
+        },
+        "officer10SigText": {
+          "type": "string",
+          "description": "Teks tanda tangan kaligrafi petugas kedua.",
+          "maxLength": 120
+        },
+        "itemCount": {
+          "type": "number",
+          "description": "Jumlah total jenis barang dalam subkoleksi items."
+        },
+        "completedCount": {
+          "type": "number",
+          "description": "Jumlah ceklis yang telah diisi (maks 2x itemCount)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembuatan dokumen dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembaruan terakhir dari server."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subtitle",
+        "monthYear",
+        "eventName",
+        "instructions",
+        "dateCol1Label",
+        "dateCol2Label",
+        "officer8Label",
+        "officer8Name",
+        "officer8Date",
+        "officer8SigDataUrl",
+        "officer8SigText",
+        "officer10Label",
+        "officer10Name",
+        "officer10Date",
+        "officer10SigDataUrl",
+        "officer10SigText",
+        "itemCount",
+        "completedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChecklistItem": {
+      "title": "ChecklistItem",
+      "description": "Satu baris barang inventaris dalam lembar pengecekan Divisi Konsumsi.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID Firebase pemilik barang (sinkron dengan lembar induk).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sheetId": {
+          "type": "string",
+          "description": "ID dokumen lembar induk.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Urutan baris barang pada tabel."
+        },
+        "name": {
+          "type": "string",
+          "description": "Nama barang inventaris.",
+          "maxLength": 160
+        },
+        "qty": {
+          "type": "number",
+          "description": "Jumlah tercatat barang."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Satuan barang (mis. buah, set, unit).",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "description": "Kategori barang inventaris.",
+          "enum": [
+            "Alat Masak",
+            "Alat Potong & Aduk",
+            "Elektronik",
+            "Penyajian & Termos",
+            "Energi & Gas"
+          ]
+        },
+        "check8": {
+          "type": "string",
+          "description": "Status pengecekan kolom pertama (Tanggal 8).",
+          "enum": ["unchecked", "ok", "short", "damaged"]
+        },
+        "actualQty8": {
+          "type": "number",
+          "description": "Jumlah aktual tersedia pada pengecekan pertama (opsional atau null)."
+        },
+        "check10": {
+          "type": "string",
+          "description": "Status pengecekan kolom kedua (Tanggal 10).",
+          "enum": ["unchecked", "ok", "short", "damaged"]
+        },
+        "actualQty10": {
+          "type": "number",
+          "description": "Jumlah aktual tersedia pada pengecekan kedua (opsional atau null)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Catatan keterangan kondisi barang.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembuatan barang dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembaruan terakhir dari server."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sheetId",
+        "sortOrder",
+        "name",
+        "qty",
+        "unit",
+        "category",
+        "check8",
+        "actualQty8",
+        "check10",
+        "actualQty10",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/sheets/{sheetId}": {
+      "schema": { "$ref": "#/entities/ChecklistSheet" },
+      "description": "Koleksi utama lembar pengecekan barang milik pengguna terautentikasi."
+    },
+    "/sheets/{sheetId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/ChecklistItem" },
+      "description": "Subkoleksi daftar barang inventaris milik suatu lembar pengecekan."
+    }
+  }
+}

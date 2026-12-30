@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-signature: "Caveat", cursive;
+
+  --color-navy-950: #0F2342;
+  --color-navy-900: #16325B;
+  --color-navy-800: #1E4276;
+  --color-navy-700: #2A5694;
+  --color-navy-100: #E6EDF6;
+  --color-navy-50: #F2F6FB;
+
+  --color-emerald-600: #0D8A5E;
+  --color-emerald-500: #10B981;
+  --color-emerald-50: #ECFDF5;
+
+  --color-amber-600: #C27803;
+  --color-amber-500: #D97706;
+  --color-amber-50: #FFFBEB;
+
+  --color-crimson-600: #DC2626;
+  --color-crimson-50: #FEF2F2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-signature {
+    font-family: var(--font-signature);
+  }
+
+  /* Subtle architectural drafting-dot canvas for the stationery workspace */
+  .canvas-stationery {
+    background-color: #F2F5F9;
+    background-image: radial-gradient(rgba(22, 50, 91, 0.085) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 50, 91, 0.18);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 50, 91, 0.32);
+}
+
+/* Animation helpers adhering to compositor-only rules */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dedicated A4 Print Styling */
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm 12mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F1F38 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-signoff {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Lembar Pengecekan Barang — Divisi Konsumsi",
+  "description": "Aplikasi interaktif dan responsif untuk mengisi, mengedit, menandatangani, dan mencetak Lembar Pengecekan Barang Divisi Konsumsi (Ceklis Tanggal 8 & Tanggal 10).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
